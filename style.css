@@ -1,0 +1,176 @@
+/* =============================================
+   GLOBAL RESET & BASE
+   ============================================= */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --col-bg:       #0a0f14;
+  --col-primary:  #4ade80;
+  --col-accent:   #f59e0b;
+  --col-danger:   #ef4444;
+  --col-info:     #38bdf8;
+  --col-panel:    rgba(10, 15, 20, 0.88);
+  --col-border:   rgba(74, 222, 128, 0.35);
+  --font-pixel:   'VT323', monospace;
+  --font-ui:      'Rajdhani', sans-serif;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--col-bg);
+  font-family: var(--font-ui);
+  color: #e2e8f0;
+}
+
+/* =============================================
+   GAME CONTAINER
+   ============================================= */
+#game-container {
+  position: relative;
+  width: 100vw; height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+}
+
+#game-canvas {
+  display: block;
+  cursor: crosshair;
+  image-rendering: pixelated;
+}
+
+/* =============================================
+   SCREENS (MENU / PAUSE / GAMEOVER)
+   ============================================= */
+.screen {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.82);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.35s ease;
+  z-index: 100;
+}
+.screen.active { opacity: 1; pointer-events: all; }
+
+/* Animated background tiles for main menu */
+.menu-bg-tiles {
+  position: absolute; inset: 0;
+  overflow: hidden;
+  opacity: 0.12;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 48px, rgba(74,222,128,0.15) 48px, rgba(74,222,128,0.15) 49px),
+    repeating-linear-gradient(90deg, transparent, transparent 48px, rgba(74,222,128,0.15) 48px, rgba(74,222,128,0.15) 49px);
+  animation: gridMove 8s linear infinite;
+}
+@keyframes gridMove { to { background-position: 0 49px, 49px 0; } }
+
+.menu-content {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 18px; padding: 48px 56px;
+  background: var(--col-panel);
+  border: 1px solid var(--col-border);
+  border-radius: 16px;
+  box-shadow: 0 0 60px rgba(74,222,128,0.12), 0 24px 48px rgba(0,0,0,0.7);
+  min-width: 340px;
+}
+
+.game-title {
+  font-family: var(--font-pixel);
+  font-size: 5.5rem; line-height: 1;
+  color: var(--col-primary);
+  text-shadow: 0 0 24px rgba(74,222,128,0.6), 0 4px 0 rgba(0,0,0,0.8);
+  letter-spacing: 2px;
+}
+.title-icon { margin-right: 12px; filter: drop-shadow(0 0 8px #4ade80); }
+.subtitle { font-family: var(--font-pixel); font-size: 1.5rem; color: var(--col-accent); letter-spacing: 4px; text-transform: uppercase; }
+.version { font-size: 0.8rem; color: #64748b; margin-top: 4px; }
+
+.death-title { font-family: var(--font-pixel); font-size: 4rem; color: var(--col-danger); text-shadow: 0 0 24px rgba(239,68,68,0.6); }
+
+.menu-btn {
+  width: 100%; padding: 14px 24px;
+  font-family: var(--font-ui); font-size: 1.1rem; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase;
+  border: 1px solid var(--col-border);
+  border-radius: 10px;
+  background: rgba(255,255,255,0.04);
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.menu-btn:hover {
+  background: rgba(74,222,128,0.12);
+  border-color: var(--col-primary);
+  color: var(--col-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(74,222,128,0.2);
+}
+.menu-btn.primary {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  border-color: #4ade80;
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(74,222,128,0.3);
+}
+.menu-btn.primary:hover {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  box-shadow: 0 6px 28px rgba(74,222,128,0.5);
+}
+
+.controls-hint {
+  width: 100%;
+  font-family: var(--font-pixel); font-size: 1.1rem;
+  color: #94a3b8;
+}
+.controls-hint table { width: 100%; border-collapse: collapse; }
+.controls-hint td { padding: 4px 10px; }
+.controls-hint td:first-child { color: var(--col-accent); text-align: right; min-width: 80px; }
+
+.go-stats {
+  font-family: var(--font-pixel); font-size: 1.35rem;
+  color: #94a3b8; text-align: center; line-height: 1.9;
+}
+
+/* =============================================
+   HUD (canvas-drawn, no DOM elements needed)
+   ============================================= */
+/* All HUD is drawn on canvas - CSS classes below are for any potential DOM popups */
+
+/* Crafting popup overlay (DOM) */
+#crafting-overlay, #inventory-overlay {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--col-panel);
+  border: 1px solid var(--col-border);
+  border-radius: 14px;
+  padding: 24px;
+  min-width: 340px;
+  z-index: 90;
+  display: none;
+  box-shadow: 0 0 40px rgba(74,222,128,0.15), 0 16px 40px rgba(0,0,0,0.8);
+  font-family: var(--font-ui);
+}
+#crafting-overlay.open, #inventory-overlay.open { display: block; }
+
+/* Notification toasts */
+#toast-container {
+  position: absolute; top: 80px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  z-index: 95; pointer-events: none;
+}
+.toast {
+  padding: 8px 20px;
+  background: rgba(10,15,20,0.9);
+  border: 1px solid var(--col-border);
+  border-radius: 8px;
+  font-family: var(--font-pixel); font-size: 1.1rem;
+  color: var(--col-primary);
+  animation: toastIn 0.3s ease, toastOut 0.5s ease 2s forwards;
+  white-space: nowrap;
+}
+.toast.warn { color: var(--col-accent); border-color: rgba(245,158,11,0.4); }
+.toast.danger { color: var(--col-danger); border-color: rgba(239,68,68,0.4); }
+
+@keyframes toastIn  { from { opacity:0; transform:translateY(-12px); } to { opacity:1; transform:translateY(0); } }
+@keyframes toastOut { from { opacity:1; } to { opacity:0; pointer-events:none; } }

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SurvivalCraft - Browser Game</title>
+  <meta name="description" content="A top-down 2D survival crafting game inspired by Minecraft, playable fully in your browser.">
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- MAIN MENU -->
+    <div id="main-menu" class="screen active">
+      <div class="menu-bg-tiles" id="menu-bg"></div>
+      <div class="menu-content">
+        <h1 class="game-title">
+          <span class="title-icon">⛏</span>
+          SurvivalCraft
+        </h1>
+        <p class="subtitle">Mine. Build. Survive.</p>
+        <button id="btn-play" class="menu-btn primary">▶ Play</button>
+        <button id="btn-howto" class="menu-btn">📖 How to Play</button>
+        <div class="controls-hint" id="howto-panel" style="display:none;">
+          <table>
+            <tr><td>WASD</td><td>Move</td></tr>
+            <tr><td>Shift</td><td>Run (stamina)</td></tr>
+            <tr><td>LMB</td><td>Mine / Attack / Place</td></tr>
+            <tr><td>RMB</td><td>Interact</td></tr>
+            <tr><td>C</td><td>Crafting Menu</td></tr>
+            <tr><td>B</td><td>Build Mode</td></tr>
+            <tr><td>E</td><td>Eat (if food in slot)</td></tr>
+            <tr><td>1-5</td><td>Select inventory slot</td></tr>
+            <tr><td>ESC / P</td><td>Pause</td></tr>
+          </table>
+        </div>
+        <p class="version">v1.0 &nbsp;|&nbsp; No install required</p>
+      </div>
+    </div>
+
+    <!-- PAUSE MENU -->
+    <div id="pause-menu" class="screen">
+      <div class="menu-content">
+        <h2>⏸ Paused</h2>
+        <button id="btn-resume" class="menu-btn primary">▶ Resume</button>
+        <button id="btn-main-menu" class="menu-btn">🏠 Main Menu</button>
+      </div>
+    </div>
+
+    <!-- GAME OVER -->
+    <div id="game-over" class="screen">
+      <div class="menu-content">
+        <h2 class="death-title">💀 You Died</h2>
+        <div id="go-stats" class="go-stats"></div>
+        <button id="btn-restart" class="menu-btn primary">🔄 Play Again</button>
+        <button id="btn-go-menu" class="menu-btn">🏠 Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load modules in dependency order -->
+  <script src="crafting.js"></script>
+  <script src="world.js"></script>
+  <script src="player.js"></script>
+  <script src="enemies.js"></script>
+  <script src="ui.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
